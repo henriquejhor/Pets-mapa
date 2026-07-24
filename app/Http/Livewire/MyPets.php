@@ -47,6 +47,19 @@ class MyPets extends Component
     {
         if (!$this->editingPet) return;
 
+        $this->validate([
+            'name' => 'nullable|string|max:255',
+            'type' => 'required|in:perdido,encontrado',
+            'city' => 'nullable|string|max:100',
+            'description' => 'nullable|string',
+            'telefone' => [
+                'required',
+                'string',
+                'regex:/^(?:\(?\d{2}\)?[-.\s]?)?(?:[2-9]|9[2-9])\d{3}[-.\s]?\d{4}$/'
+            ],
+            'image' => 'nullable|image|max:2048',
+        ]);
+
         $this->editingPet->name = $this->name;
         $this->editingPet->type = $this->type;
         $this->editingPet->city = $this->city;
