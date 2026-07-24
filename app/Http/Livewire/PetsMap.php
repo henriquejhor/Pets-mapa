@@ -22,16 +22,23 @@ class PetsMap extends Component
     public $city;
     public $showModal = false;
 
-    protected $rules = [
-        'name' => 'nullable|string|max:255',
-        'type' => 'required|in:perdido,encontrado',
-        'description' => 'nullable|string',
-        'telefone' => 'required|string|max:16',
-        'image' => 'nullable|image|max:2048',
-        'latitude' => 'required|numeric',
-        'longitude' => 'required|numeric',
-        'city' => 'nullable|string|max:100',
-    ];
+    protected function rules()
+    {
+        return [
+            'name' => 'nullable|string|max:255',
+            'type' => 'required|in:perdido,encontrado',
+            'description' => 'nullable|string',
+            'telefone' => [
+                'required',
+                'string',
+                'regex:/^(?:\(?\d{2}\)?[-.\s]?)?(?:[2-9]|9[2-9])\d{3}[-.\s]?\d{4}$/'
+            ],
+            'image' => 'nullable|image|max:2048',
+            'latitude' => 'required|numeric',
+            'longitude' => 'required|numeric',
+            'city' => 'nullable|string|max:100',
+        ];
+    }
 
     public function mount()
     {
