@@ -20,10 +20,7 @@
         <!-- Estilos do Livewire -->
         @livewireStyles
     </head>
-    <body class="font-sans antialiased">
-        <div class="min-h-screen  bg-center bg-no-repeat bg-fixed bg-blend-overlay"
-        style="background-image: url('{{ asset('Fundo-Novo.png') }}');"
->
+    <body class="min-h-screen font-sans antialiased bg-gradient-to-br from-slate-50 via-white to-teal-50">
             <livewire:layout.navigation />
 
             <!-- Page Heading -->
@@ -43,7 +40,6 @@
                     @yield('content')
                 @endif
             </main>
-        </div>
 
         <!-- TOAST UNIVERSAL CORRIGIDO -->
         @php
