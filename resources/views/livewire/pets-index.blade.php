@@ -58,12 +58,22 @@
                 </div>
             </div>
 
-            <!-- Botão Voltar (Azul) -->
-            <div>
+            <!-- Botão Voltar (Azul) e WhatsApp (Verde) -->
+            <div class="flex flex-col sm:flex-row gap-3">
                 <a href="{{ route('pets.index') }}" 
                    class="inline-flex items-center justify-center w-full sm:w-auto text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-base px-6 py-3 transition-colors duration-200 shadow-md">
                     <i class="fa-solid fa-arrow-left mr-2"></i>
                     Voltar à Lista Completa
+                </a>
+                @php
+                    $detailCleanedPhone = preg_replace('/\D/', '', $selectedPet->telefone);
+                    $detailMessage = "Olá, vi o seu pet " . ($selectedPet->name ?? 'perdido') . " na plataforma e gostaria de ajudar!";
+                    $detailWaUrl = "https://wa.me/55" . $detailCleanedPhone . "?text=" . urlencode($detailMessage);
+                @endphp
+                <a href="{{ $detailWaUrl }}" target="_blank"
+                   class="inline-flex items-center justify-center w-full sm:w-auto text-white bg-green-500 hover:bg-green-600 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-base px-6 py-3 transition-colors duration-200 shadow-md">
+                    <i class="fa-brands fa-whatsapp text-xl mr-2"></i>
+                    Conversar no WhatsApp
                 </a>
             </div>
         </div>
@@ -99,65 +109,76 @@
             </div>
         @else
             {{-- Lista todos os pets --}}
-            <<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
         @foreach($pets as $pet)
                 <!-- Container do Card -->
-                <div class="bg-white block max-w-sm border border-gray-200 rounded-lg shadow hover:shadow-md transition-shadow duration-300 mx-auto w-full">
-                    
-                    <!-- 1. LÓGICA DA IMAGEM (Linkando para o detalhe) -->
-                    <a href="{{ url('/pets/' . $pet->id) }}">
-                        @if($pet->image_path)
-                            <img src="{{ asset('storage/'.$pet->image_path) }}" 
-                                alt="Foto do Pet" 
-                                class="rounded-t-lg w-full h-64 object-cover">
-                        @else
-                            <img src="{{ asset('LogoNova.png') }}" 
-                                alt="Foto Padrão" 
-                                class="rounded-t-lg w-full h-64 object-cover bg-gray-100">
-                        @endif
-                    </a>
-
-                    <hr class="border-black border-t-2 w-full">
-
-                    <div class="p-6 text-center">
-                        
-                        <!-- 2. NOME DO PET -->
-                        <h2 class="text-2xl font-bold text-gray-800 mb-3 truncate">
-                            {{ $pet->name ?? 'Sem nome' }}
-                        </h2>
-
-                        <!-- 3. BADGE DE STATUS  -->
-                        <!-- Lógica: Vermelho para Perdido, Cinza/Preto para Encontrado -->
-                        <span class="inline-flex items-center border text-sm font-medium px-3 py-1.5 rounded-full mb-4
-                            {{ $pet->type === 'perdido' 
-                                ? 'bg-red-100 border-red-200 text-red-800' 
-                                : 'bg-gray-100 border-gray-300 text-gray-800' 
-                            }}">
-                            
-                            <!-- Ícone do Badge -->
-                            <svg class="w-4 h-4 me-1" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
-                                <path d="M6.5 5c1.93 0 3.5 1.57 3.5 3.5S8.43 12 6.5 12 3 10.43 3 8.5 4.57 5 6.5 5zM17.5 5c1.93 0 3.5 1.57 3.5 3.5S19.43 12 17.5 12s-3.5-1.57-3.5-3.5 1.57-3.5 3.5-3.5zM12 2c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zM12 10.5c3.5 0 7 1.5 7 6 0 4-3 6.5-7 6.5s-7-2.5-7-6.5c0-4.5 3.5-6 7-6z"/>
-                            </svg>
-                            
-                            {{ ucfirst($pet->type) }} <!-- Exibe "Perdido" ou "Encontrado" -->
-                        </span>
-
-                        <!-- 4. DESCRIÇÃO -->
+                <div class="bg-white block max-w-sm border border-gray-200 rounded-lg shadow hover:shadow-md transition-shadow duration-300 mx-auto w-full flex flex-col justify-between">
+                    <div>
+                        <!-- 1. LÓGICA DA IMAGEM (Linkando para o detalhe) -->
                         <a href="{{ url('/pets/' . $pet->id) }}">
-                            <h5 class="mb-4 text-lg font-normal tracking-tight text-gray-600 line-clamp-2">
-                                {{ $pet->description ?? 'Sem descrição disponível.' }}
-                            </h5>
+                            @if($pet->image_path)
+                                <img src="{{ asset('storage/'.$pet->image_path) }}"
+                                    alt="Foto do Pet"
+                                    class="rounded-t-lg w-full h-64 object-cover">
+                            @else
+                                <img src="{{ asset('LogoNova.png') }}"
+                                    alt="Foto Padrão"
+                                    class="rounded-t-lg w-full h-64 object-cover bg-gray-100">
+                            @endif
                         </a>
 
-                        <!-- 5. BOTÃO "VER MAIS" -->
-                        <a href="{{ url('/pets/' . $pet->id) }}" class="inline-flex items-center text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center transition-colors duration-200">
+                        <hr class="border-black border-t-2 w-full">
+
+                        <div class="p-6 text-center">
+                            
+                            <!-- 2. NOME DO PET -->
+                            <h2 class="text-2xl font-bold text-gray-800 mb-3 truncate">
+                                {{ $pet->name ?? 'Sem nome' }}
+                            </h2>
+
+                            <!-- 3. BADGE DE STATUS  -->
+                            <!-- Lógica: Vermelho para Perdido, Cinza/Preto para Encontrado -->
+                            <span class="inline-flex items-center border text-sm font-medium px-3 py-1.5 rounded-full mb-4
+                                {{ $pet->type === 'perdido'
+                                    ? 'bg-red-100 border-red-200 text-red-800'
+                                    : 'bg-gray-100 border-gray-300 text-gray-800'
+                                }}">
+
+                                <!-- Ícone do Badge -->
+                                <svg class="w-4 h-4 me-1" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M6.5 5c1.93 0 3.5 1.57 3.5 3.5S8.43 12 6.5 12 3 10.43 3 8.5 4.57 5 6.5 5zM17.5 5c1.93 0 3.5 1.57 3.5 3.5S19.43 12 17.5 12s-3.5-1.57-3.5-3.5 1.57-3.5 3.5-3.5zM12 2c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zM12 10.5c3.5 0 7 1.5 7 6 0 4-3 6.5-7 6.5s-7-2.5-7-6.5c0-4.5 3.5-6 7-6z"/>
+                                </svg>
+
+                                {{ ucfirst($pet->type) }} <!-- Exibe "Perdido" ou "Encontrado" -->
+                            </span>
+
+                            <!-- 4. DESCRIÇÃO -->
+                            <a href="{{ url('/pets/' . $pet->id) }}">
+                                <h5 class="mb-4 text-lg font-normal tracking-tight text-gray-600 line-clamp-2">
+                                    {{ $pet->description ?? 'Sem descrição disponível.' }}
+                                </h5>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- 5. BOTÕES DE AÇÃO: "VER MAIS" e "WHATSAPP" -->
+                    <div class="p-6 pt-0 text-center flex flex-col sm:flex-row gap-2 justify-center items-center">
+                        <a href="{{ url('/pets/' . $pet->id) }}" class="w-full sm:w-1/2 inline-flex items-center justify-center text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-3 py-2.5 text-center transition-colors duration-200">
                             Ver Mais
-                            <svg class="w-4 h-4 ms-2" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <svg class="w-4 h-4 ms-1.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                 <path stroke="currentColor" stroke-width="2" d="M21 12c0 1.2-4.03 6-9 6s-9-4.8-9-6c0-1.2 4.03-6 9-6s9 4.8 9 6Z"/>
                                 <path stroke="currentColor" stroke-width="2" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
                             </svg>
                         </a>
-
+                        @php
+                            $cleanedPhone = preg_replace('/\D/', '', $pet->telefone);
+                            $message = "Olá, vi o seu pet " . ($pet->name ?? 'perdido') . " na plataforma e gostaria de ajudar!";
+                            $waUrl = "https://wa.me/55" . $cleanedPhone . "?text=" . urlencode($message);
+                        @endphp
+                        <a href="{{ $waUrl }}" target="_blank" class="w-full sm:w-1/2 inline-flex items-center justify-center text-white bg-green-500 hover:bg-green-600 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-3 py-2.5 text-center transition-colors duration-200">
+                            <i class="fa-brands fa-whatsapp text-lg mr-1.5"></i>
+                            WhatsApp
+                        </a>
                     </div>
                 </div>
             @endforeach
